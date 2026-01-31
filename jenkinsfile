@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+
+  stages {
+
+    stage('Checkout Code') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Build Docker Image') {
+      steps {
+        sh 'docker build -t plotlisting:latest .'
+      }
+    }
+
+    stage('Deploy Container') {
+      steps {
+        sh '''
+        docker stop plotlisting || true
+        docker rm plotlisting || true
+        docker run -d --name plotlisting -p 8080:80 plotlisting:latest
+        '''
+      }
+    }
+  }
+}
+
